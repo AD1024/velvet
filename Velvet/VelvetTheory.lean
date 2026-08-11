@@ -191,16 +191,42 @@ lemma VelvetM.total_decompose_triple {α : Type} {pre : Prop} {post : α -> Prop
     simp [loomLogicSimp, postcondition, termination] at decomp
     exact decomp
 
-/- We need to parameterize `VelvetM.extract` by
-  `[∀ α, Lean.Order.CCPO (DivM α)] [Lean.Order.MonoBind DivM]` because otherwise
-  it will infer noncomputable  `instCCPODivM` instance on the definition level,
-  which will make `VelvetM.extract` `noncomputable`. So we would not be able to
-  `#eval` it. With these parameters, `instCCPODivM` will be inferred on the
-  level of `#eval` and because of some special support for partial fixpoints in
-  `#eval`, it will be able to compute the result. -/
-def VelvetM.extract {α : Type} (x : VelvetM α)
-  [∀ α, Lean.Order.CCPO (DivM α)] [Lean.Order.MonoBind DivM] [Inhabited α] : α :=
+namespace VelvetM
+
+private instance : Nonempty (DivM α) := ⟨.div⟩
+
+mutual
+  partial def runExec {α : Type} : VelvetM α → DivM α
+    | .pure x => pure x
+    | .vis x f => x >>= fun y => runExec (f y)
+    | @NonDetT.pickCont _ _ _ p _ f =>
+        match Findable.find (p := p) () with
+        | none => .div
+        | some x => runExec (f x)
+    | .repeatCont init f cont => runRepeatExec f cont init
+
+  partial def runRepeatExec {α β : Type}
+      (f : β → VelvetM (ForInStep β))
+      (cont : β → VelvetM α) (b : β) : DivM α :=
+    runExec (f b) >>= fun
+      | .yield b' => runRepeatExec f cont b'
+      | .done b' => runExec (cont b')
+end
+
+private def extractImpl {α : Type} (x : VelvetM α) [Inhabited α] : α :=
+  (runExec x).run
+
+/--
+Execute a Velvet computation, returning the default value if it diverges.
+
+The logical definition remains `NonDetT.run`; the direct interpreter avoids
+compiling Lean's noncomputable `CCPO DivM` instance.
+-/
+@[implemented_by extractImpl]
+noncomputable def extract {α : Type} (x : VelvetM α) [Inhabited α] : α :=
   x.run.run
+
+end VelvetM
 
 namespace TotalCorrectness.DemonicChoice
 

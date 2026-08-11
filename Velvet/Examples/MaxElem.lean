@@ -6,7 +6,7 @@ set_option loom.semantics.choice "demonic"
 
 section MaxElem
 
-@[grind]
+@[grind, crush_unfold, loomAbstractionSimp]
 def isMax (mx: Int) (arr: Array Int) :=
     forall i, ( h: i < arr.size ) -> mx >= (arr[i]'h)
 

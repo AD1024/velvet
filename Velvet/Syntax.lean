@@ -416,11 +416,15 @@ elab_rules : command
 
     /- We need to check the termination and choice semantics options before
       stating the proof. -/
-    if opts.getString (defVal := "unspecified") `loom.semantics.choice = "unspecified" then
+    match loom.semantics.choice.get opts with
+    | .unspecified =>
       throwError "First, you need to specify the choice semantics using `set_option loom.semantics.choice <demonic/angelic>`"
+    | _ => pure ()
 
-    if opts.getString (defVal := "unspecified") `loom.semantics.termination = "unspecified" then
+    match loom.semantics.termination.get opts with
+    | .unspecified =>
       throwError "First, you need to specify the termination semantics using `set_option loom.semantics.termination <partial/total>`"
+    | _ => pure ()
     trace[Loom] "{thmCmd}"
     match pv with
     | `(prove_correct_command| prove_correct) =>
@@ -455,7 +459,7 @@ elab_rules : command
   let execName := name.appendAfter "Exec"
   let execDefCmd ← `(command|
     def $(mkIdent execName) $bindersIdents* :=
-      $(mkIdent ``NonDetT.run) ($nameRaw $ids*))
+      $(mkIdent ``VelvetM.runExec) ($nameRaw $ids*))
   elabCommand execDefCmd
 
 def elabDefiningDecidableInstancesForVelvetSpec (nameRaw : Ident)

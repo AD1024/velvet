@@ -35,7 +35,7 @@ prove_correct sqrt by
     subst_vars
     exact Nat.mul_self_le_mul_self_iff.mp h
   }
-  all_goals loom_smt
+  all_goals loom_crush
 
 -- #eval sqrt 10 |>.extract
 

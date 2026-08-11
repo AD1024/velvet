@@ -1,4 +1,4 @@
-import Auto
+import Crush
 
 import Loom.MonadAlgebras.NonDetT.Extract
 import Loom.MonadAlgebras.WP.Tactic
@@ -9,6 +9,7 @@ import CaseStudies.TestingUtil
 
 set_option loom.semantics.termination "partial"
 set_option loom.semantics.choice "demonic"
+set_option crush.timeout 2
 
 open PartialCorrectness DemonicChoice
 section RunLengthEncoding
@@ -44,6 +45,16 @@ lemma get_cnt_sum_append l1 l2:  get_cnt_sum (l1 ++ l2) = get_cnt_sum l1 + get_c
 def is_valid_run_sequence (encoded_str: Array Encoding) :=
     forall i, ( h: i < encoded_str.size ) -> (encoded_str[i]'h).cnt > 0
 
+lemma is_valid_run_sequence_push (encoded_str : Array Encoding) (e : Encoding)
+    (hvalid : is_valid_run_sequence encoded_str) (hcnt : e.cnt > 0) :
+    is_valid_run_sequence (encoded_str.push e) := by
+  unfold is_valid_run_sequence at *
+  intro i hi
+  rw [Array.getElem_push]
+  split
+  next h => exact hvalid i h
+  next => exact hcnt
+
 method decodeStr' (encoded_str: Array Encoding)
    return (res: Array Char)
    require is_valid_run_sequence encoded_str
@@ -77,7 +88,7 @@ prove_correct decodeStr' by
 
 def output :=  DivM.res #['d', 'd', 'd', 'd', 'd', 'd', 'd', 'd', 'd', 'd', 'e', 'e', 'e', 'f', 'f', 'f', 'f', 'f']
 
-#assert_same_evaluation #[(decodeStr' #[{cnt:= 10, c:= 'd'}, {cnt := 3, c:= 'e'}, {cnt := 5, c:= 'f'}]).run, output]
+#assert_same_evaluation #[VelvetM.runExec (decodeStr' #[{cnt:= 10, c:= 'd'}, {cnt := 3, c:= 'e'}, {cnt := 5, c:= 'f'}]), output]
 
 def decodeStrLeanList (encoded_str: List Encoding) : List Char :=
   match encoded_str with
@@ -91,6 +102,18 @@ def decodeStrLean' (encoded_str: Array Encoding) : Array Char :=
 def decodeStrLean (encoded_str: Array Encoding) : Array Char :=
   let mp := Array.map (fun e => Array.replicate e.cnt e.c) encoded_str
   mp.flatten
+
+@[loomAbstractionSimp]
+lemma decodeStrLean_empty : decodeStrLean #[] = #[] := by
+  simp [decodeStrLean]
+
+@[loomAbstractionSimp]
+lemma array_extract_zero_zero (arr : Array α) : arr.extract 0 0 = #[] := by
+  simp
+
+@[loomAbstractionSimp]
+lemma array_extract_zero_size (arr : Array α) : arr.extract 0 arr.size = arr := by
+  simp
 
 lemma decodeStrLean_append : forall arr1 arr2,
   decodeStrLean (arr1 ++ arr2) = ( decodeStrLean arr1 ) ++ ( decodeStrLean arr2 ) := by
@@ -139,18 +162,5 @@ lemma array_extract_split_i_j_k (arr : Array α) (i j k: Nat) :
 
 prove_correct encodeStr by
   loom_solve
-  · rw [array_extract_split str i j (by assumption) (by assumption)]
-    rw [Array.push_eq_append]
-    rw [decodeStrLean_append]
-    have : decodeStrLean encoding = str.extract 0 i := by trivial
-    rw [this]
-    refine (Array.append_right_inj (str.extract 0 i)).mpr ?_
-    repeat (unfold decodeStrLean ; simp_all)
-    apply Array.ext
-    grind
-    intros l hl hl2
-    have inv : ∀ (k : ℕ), i ≤ k → k < j → str[k]! = str[i] := by trivial
-    have inv' := inv (i+l)
-    grind
 
 end RunLengthEncoding

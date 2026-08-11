@@ -44,7 +44,7 @@ method insertionSort(arr: array<int>)
 -/
 
 -- set_option trace.profiler true
-attribute [grind] Array.multiset_swap
+attribute [grind, solverHint] Array.multiset_swap
 
 --partial correctness version of insertionSort
 method insertionSort
@@ -98,10 +98,10 @@ set_option maxHeartbeats 1000000
 info: DivM.res ((), #[1, 2, 3])
 -/
 #guard_msgs in
-#eval (insertionSort #[3,2,1]).run
+#eval VelvetM.runExec (insertionSort #[3,2,1])
 
 prove_correct insertionSort by
-  loom_solve
+  loom_solve <;> loom_crush
 
 end insertionSort
 
@@ -125,12 +125,12 @@ method sqrt (x: ℕ) return (res: ℕ)
     return i - 1
 
 prove_correct sqrt by
-  loom_solve <;> loom_smt [*]
+  loom_solve <;> loom_crush
 
 /--
 info: DivM.res 10
 -/
 #guard_msgs in
-#eval (sqrt 100).run
+#eval VelvetM.runExec (sqrt 100)
 
 end squareRoot

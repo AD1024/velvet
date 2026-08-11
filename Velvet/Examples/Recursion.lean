@@ -18,7 +18,7 @@ method simple_recursion (x : Nat) return (res: Nat)
       return pre_res + 1
 
 prove_correct simple_recursion by
-  loom_solve
+  loom_solve <;> loom_crush
 
 
 method pickGreater (inp: Nat) return (res: Nat)
@@ -28,9 +28,7 @@ method pickGreater (inp: Nat) return (res: Nat)
     return ans
 
 prove_correct pickGreater by
-  loom_solve
-  exists (inp + 201)
-  omega
+  loom_solve <;> loom_crush
 
 method pickGreaterN (n: Nat) return (res: Nat)
   ensures res >= n * 10
@@ -43,7 +41,7 @@ method pickGreaterN (n: Nat) return (res: Nat)
       return pre_res_big
 
 prove_correct pickGreaterN by
-  loom_solve
+  loom_solve <;> loom_crush
 
 @[grind]
 def fact (n: Nat): Nat :=
@@ -51,6 +49,16 @@ def fact (n: Nat): Nat :=
     0
   else
     n * fact (n - 1)
+
+@[solverHint]
+lemma fact_zero : fact 0 = 0 := by
+  simp [fact]
+
+@[solverHint]
+lemma fact_of_pos (n : Nat) (h : n > 0) :
+    fact n = n * fact (n - 1) := by
+  rw [fact]
+  rw [if_neg (Nat.ne_of_gt h)]
 
 method calc_fact (n: Nat) return (res: Nat)
   ensures fact n = res
@@ -72,7 +80,7 @@ method calc_fact (n: Nat) return (res: Nat)
       return ans
 
 prove_correct calc_fact by
-  loom_solve
+  loom_solve <;> loom_crush
 
 
 method SimpleOption (x: Option Nat) return (res: Nat)
@@ -87,7 +95,7 @@ method SimpleOption (x: Option Nat) return (res: Nat)
     return rs
 
 prove_correct SimpleOption by
-  cases x <;> loom_solve
+  cases x <;> loom_solve <;> loom_crush
 
 method SimpleList (li: List Nat) return (res: Nat)
   ensures res > 0
@@ -100,16 +108,16 @@ method SimpleList (li: List Nat) return (res: Nat)
       return 1
 
 prove_correct SimpleList by
-  loom_solve
+  loom_solve <;> loom_crush
 
-@[reducible]
+@[reducible, crush_unfold]
 def contains (tree: mt1 β) (elem: β) :=
   match tree with
   | .Leaf res => res = elem
   | .Empty => False
   | .Node l r res => res = elem ∨ contains l elem ∨ contains r elem
 
-@[reducible]
+@[reducible, crush_unfold]
 def ordered_tree [LT β] (tree: mt1 β) :=
   match tree with
   | .Leaf _ => True
@@ -150,7 +158,7 @@ method insertTree (tree: mt1 Nat) (elem: Nat) return (res: mt1 Nat)
     return rs
 
 prove_correct insertTree by
-  cases tree <;> loom_solve
+  cases tree <;> loom_solve <;> loom_crush
 
 method complex_measure_binsearch (l : Nat) (r: Nat) (x: Nat) return (res: Nat)
   require l * l ≤ x
@@ -170,13 +178,7 @@ method complex_measure_binsearch (l : Nat) (r: Nat) (x: Nat) return (res: Nat)
         return pre_res_r
 
 prove_correct complex_measure_binsearch by
-  loom_solve
-  {
-    have eq: l * l < r * r := by grind
-    have : l < r := by exact Nat.mul_self_lt_mul_self_iff.mp eq
-    grind
-  }
-  -- have eq: l < r := by
+  loom_solve <;> loom_crush
 
 
 method pow2 (n: Nat) return (res: Nat)
@@ -197,7 +199,13 @@ method pow2 (n: Nat) return (res: Nat)
           i := i + 1
       return ans
 
--- lemma po2zer: 2 ^ 0 = 1 := by rfl
+@[solverHint]
+lemma two_pow_zero : (2 : Nat) ^ 0 = 1 := by
+  rfl
+
+@[solverHint]
+lemma two_pow_succ (n : Nat) : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by
+  simp [pow_succ, Nat.mul_two]
 
 prove_correct pow2 by
-  loom_solve
+  loom_solve <;> loom_crush

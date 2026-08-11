@@ -42,7 +42,7 @@ method insertionSort(arr: array<int>)
 }
 -/
 
-attribute [grind] Array.multiset_swap
+attribute [grind, solverHint] Array.multiset_swap
 
 
 set_option loom.semantics.termination "partial"
@@ -111,6 +111,6 @@ run_elab do
 set_option maxHeartbeats 1000000
 
 prove_correct insertionSort by
-  loom_solve_async!
+  loom_solve_async <;> loom_crush
 
 end insertionSort

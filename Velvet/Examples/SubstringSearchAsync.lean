@@ -1,4 +1,4 @@
-import Auto
+import Crush
 import Lean
 
 import Velvet.Std
@@ -6,6 +6,8 @@ import CaseStudies.TestingUtil
 
 set_option loom.semantics.termination "total"
 set_option loom.semantics.choice "demonic"
+set_option crush.backend "cvc5"
+set_option crush.timeout 10
 
 --this will ne our answer type
 structure SubstringResult where
@@ -15,7 +17,7 @@ structure SubstringResult where
 deriving Repr, Inhabited
 
 --predicate for substring all characters of which satisfy the predicate
-@[grind]
+@[grind, loomAbstractionSimp]
 def CorrectSubstring (s : Array Char) (p : Char -> Bool) (l r : Nat) : Prop :=
   l ≤ r ∧ r < s.size ∧
   (∀ i, l ≤ i ∧ i ≤ r → p s[i]!)
@@ -80,11 +82,13 @@ do
 /--
 warning: `loom_solve_async` uses sorry to admit all the solved goals for now, consider running `loom_solve` once proof is complete to get the proof term
 ---
-warning: declaration uses 'sorry'
+warning: declaration uses `sorry`
 -/
 #guard_msgs in
+set_option linter.unusedTactic false in
+set_option linter.unreachableTactic false in
 prove_correct SubstringSearch by
-  loom_solve_async
+  loom_solve_async <;> loom_crush
 
 --prove theorem not about the monadic computation but the actual
 --extract result

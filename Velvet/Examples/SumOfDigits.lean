@@ -38,6 +38,7 @@ lemma SumDigits_zero : SumDigits 0 = 0 := by
   simp
 
 attribute [grind] Nat.mod_add_div SumDigits_unfold SumDigits_zero
+attribute [solverHint] SumDigits_unfold SumDigits_zero
 
 prove_correct SumOfDigits by
   loom_solve

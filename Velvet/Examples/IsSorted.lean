@@ -45,7 +45,7 @@ lemma adjacent_to_global_sorted (a : Array Int) :
   have ⟨h_i_ge, h_i_lt_j, h_j_lt_size⟩ := h_bounds
   exact chain_le a h_adjacent i j h_i_ge h_i_lt_j h_j_lt_size
 
-attribute [grind] adjacent_to_global_sorted
+attribute [grind, solverHint] adjacent_to_global_sorted
 
 prove_correct IsSorted by
-  loom_solve
+  loom_solve <;> loom_crush

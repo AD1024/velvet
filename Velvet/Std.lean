@@ -1,4 +1,4 @@
-import Auto
+import Crush
 import Lean
 import Std.Data.HashMap
 
@@ -87,6 +87,19 @@ theorem Array.get_set_c [Inhabited α] (i j: Nat) (val: α) (arr: Array α):
 
 attribute [grind =]
   Array.get_set_c
+
+@[solverHint]
+theorem Array.get_set_c_int
+    (i j : Nat) (val : Int) (arr : Array Int) :
+    i < arr.size →
+      (arr.set! j val)[i]! = if i = j then val else arr[i]! :=
+  Array.get_set_c i j val arr
+
+@[solverHint]
+theorem Array.size_set_int
+    (arr : Array Int) (i : Nat) (val : Int) :
+    (arr.set! i val).size = arr.size :=
+  Array.size_set! arr i val
 
 lemma add_mod_elim (m n: Nat) {a b : Nat} (hm: m > 0) (h: (a + n) % m = (b + n) % m): a % m = b % m := by
   nth_rw 1 [←Nat.add_mod_mod] at h

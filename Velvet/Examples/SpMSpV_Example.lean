@@ -5,6 +5,12 @@ import Velvet.Std
 
 
 set_option loom.solver.smt.timeout 4
+set_option maxHeartbeats 2000000
+set_option crush.backend "cvc5"
+set_option crush.trust "trust"
+set_option crush.additionalArgs "--seed=0"
+set_option crush.inst.fuel 5
+set_option crush.inst.rounds 1
 
 set_option loom.semantics.termination "partial"
 set_option loom.semantics.choice "demonic"
@@ -245,10 +251,10 @@ theorem spv_dot_exh
 --proofs for sparse vector by sparse vector multiplication
 --and sparse matrix by sparse vector multiplication algorithms
 prove_correct SpVSpV by
-  loom_solve <;> loom_auto
+  loom_solve <;> loom_crush
 
 prove_correct SpMSpV by
-  loom_solve <;> loom_auto
+  loom_solve <;> loom_crush
 
 --now we will prove that presented algorithms indeed calculate
 --dot product/matrix product
@@ -266,7 +272,6 @@ theorem getValSpV_eq (spv: SpV Int) (j: ℕ) (h_ind: j < spv.size): spv[spv.ind[
     exists j; rcases spv with ⟨ind, val, size, ⟨ind_size_eq, val_size_eq⟩, inc⟩ <;> simp at *
     rw [←ind_size_eq] at h_ind
     grind
-  simp at just_case
   simp [just_case]
 
 
@@ -303,12 +308,12 @@ theorem VSpV_correct_pure (out: Array Int) (arr: Array Int)
             have splitted_sum:
               (∑ i ∈ Finset.range (spv.ind.size), if spv.ind[i]! < m then spv.val[i]! * arr[spv.ind[i]!]! else 0) +
               (∑ i ∈ Finset.range (spv.ind.size), if spv.ind[i]! = m then spv.val[i]! * arr[spv.ind[i]!]! else 0) =
-              (∑ i ∈ Finset.range (spv.ind.size), if spv.ind[i]! < m + 1 then spv.val[i]! * arr[spv.ind[i]!]! else 0) := by
+              (∑ i ∈ Finset.range (spv.ind.size), if spv.ind[i]! ≤ m then spv.val[i]! * arr[spv.ind[i]!]! else 0) := by
                 rw [←Finset.sum_add_distrib]
                 rw [Finset.sum_congr (by rfl)]
                 intro x hx
                 by_cases h_eq_m : spv.ind[x]! = m <;> simp [h_eq_m]
-                have miff : spv.ind[x]! < m ↔ spv.ind[x]! < m + 1 := by
+                have miff : spv.ind[x]! < m ↔ spv.ind[x]! ≤ m := by
                   constructor <;> rintro h_lt <;> omega
                 simp [miff]
             rw [←spv.size_eq.1, ←splitted_sum, add_left_cancel_iff.mpr]
@@ -316,7 +321,6 @@ theorem VSpV_correct_pure (out: Array Int) (arr: Array Int)
             { rcases exists_i with ⟨ind, h_ind⟩
               rw [← h_ind.right]
               have lemma_res := getValSpV_eq spv ind h_ind.left
-              simp at lemma_res
               simp [lemma_res]
               have almost_zero : ∀ i ∈ Finset.range (spv.ind.size), i ≠ ind →
                 ((if spv.ind[i]! = spv.ind[ind]! then spv.val[i]! * arr[spv.ind[i]!]! else 0) = 0) := by
@@ -327,9 +331,8 @@ theorem VSpV_correct_pure (out: Array Int) (arr: Array Int)
                       rw [spv.size_eq.1] at i_inb
                       exact i_inb
                     rcases lt_or_gt_of_ne i_not_ind with i_lt | inb_lt
-                    { simp [getElem, Nat.lt_iff_le_and_ne.mp (spv.inc i ind i_sz h_ind.left i_lt)] }
+                    { simp [Nat.lt_iff_le_and_ne.mp (spv.inc i ind i_sz h_ind.left i_lt)] }
                     have lt := Nat.lt_iff_le_and_ne.mp (spv.inc ind i h_ind.left i_sz inb_lt)
-                    simp [getElem] at vind_eq
                     simp [vind_eq] at lt }
                   simp [vind_eq]
               have ind_inb: ind ∉ Finset.range (spv.size) →
@@ -341,7 +344,6 @@ theorem VSpV_correct_pure (out: Array Int) (arr: Array Int)
               simp [Finset.sum_eq_single ind almost_zero ind_inb] }
             simp at exists_i
             have h_getVal := getValSpV_empty spv m exists_i
-            simp at h_getVal
             simp [h_getVal]
             apply Finset.sum_eq_zero
             rintro x hx
@@ -471,7 +473,6 @@ theorem spv_dot_pure_gen (spv1: SpV Int) (spv2: SpV Int) (n pnt1 pnt2: ℕ)
         { simp [heq] at hi
           omega }
         have contra := (spv.inc) i (spv.size - 1) (by omega) (by omega) (by omega)
-        simp at hb
         -- simp [getElem] at hi
         omega }
       simp at ex
@@ -503,7 +504,6 @@ theorem spv_dot_pure_gen (spv1: SpV Int) (spv2: SpV Int) (n pnt1 pnt2: ℕ)
           intro hlt
           by_cases contra_lt: i2 < i1
           { have inc := spv.inc i2 i1 hi2 hi1 contra_lt
-            simp at hlt
             omega }
           by_cases contra_eq: i1 = i2
           { simp [contra_eq] at hlt }
@@ -658,7 +658,6 @@ theorem spv_dot_pure (spv1 spv2: SpV Int) (n: ℕ)
           { simp [←i10] at lt
             omega }
           have contra := spv.inc 0 i1 (by omega) (by omega) (by omega)
-          simp at lt
           omega
         simp [getValSpV_empty spv i all_none]
       by_cases sm1: spv1.ind[0]! ≤ x

@@ -19,7 +19,8 @@ method test1 (a: Nat) return (res: Nat)
       if (x = 10) then break
     return x
 
-prove_correct test1 by loom_solve
+prove_correct test1 by
+  loom_solve <;> loom_crush
 
 method test2 (a: Nat) return (res: Nat)
   require a > 0
@@ -38,7 +39,8 @@ method test2 (a: Nat) return (res: Nat)
       t := t - 1
     return x
 
-prove_correct test2 by loom_solve
+prove_correct test2 by
+  loom_solve <;> loom_crush
 
 method sum_even (arr: Array Nat) return (res: Nat)
   ensures res = Array.sum (Array.filter (fun x => x % 2 = 0) arr)
@@ -70,11 +72,18 @@ lemma filter_sum_snoc (arr: Array Nat) (p: Nat → Bool) :
     aesop
   · rw [Array.size_append]
 
-attribute [grind] filter_sum_snoc
+attribute [grind, solverHint] filter_sum_snoc
+
+@[loomAbstractionSimp]
+lemma filter_sum_extract_zero (arr : Array Nat) (p : Nat → Bool) :
+    (Array.filter p (Array.extract arr 0 0)).sum = 0 := by
+  simp
+
+@[loomAbstractionSimp, solverHint]
+lemma filter_sum_extract_size (arr : Array Nat) (p : Nat → Bool) :
+    (Array.filter p (Array.extract arr 0 arr.size)).sum =
+      (Array.filter p arr).sum := by
+  simp
 
 prove_correct sum_even by
-  loom_solve
-  rw [invariant_2]
-  have i_eq_size : i = arr.size := by omega
-  have extract_eq : arr = (arr.extract 0 i) := by aesop
-  rw [← extract_eq]
+  loom_solve <;> loom_crush

@@ -4,7 +4,7 @@
 
 import Velvet.Std
 
-attribute [grind] Array.multiset_swap
+attribute [grind, solverHint] Array.multiset_swap
 
 section
 
@@ -41,7 +41,7 @@ method insertionSort_part
 
 set_option maxHeartbeats 1000000 in
 prove_correct insertionSort_part by
-  loom_solve!
+  loom_solve <;> loom_crush
 
 end
 
@@ -75,7 +75,7 @@ method insertionSort_termination
     return
 
 prove_correct insertionSort_termination by
-  loom_solve!
+  loom_solve <;> loom_crush
 end
 
 set_option loom.semantics.termination "total"

@@ -1,7 +1,7 @@
 import Lake
 open Lake DSL System
 
-require Loom from git "https://github.com/verse-lab/loom.git" @ "master"
+require Loom from git "https://github.com/AD1024/loom.git" @ "crush-backend"
 
 package Velvet where
   leanOptions := #[⟨`pp.unicode.fun, true⟩]
@@ -9,7 +9,7 @@ package Velvet where
 -- ## Dependencies
 -- IMPORTANT: If you change any of these, also change `dependencies.toml`
 def z3.version := "4.15.4"
-def cvc5.version := "1.3.1"
+def cvc5.version := "1.3.4"
 -- Changes to this file trigger re-downloading dependencies
 def dependencyFile := "dependencies.toml"
 

@@ -93,7 +93,7 @@ theorem remaining_goal
         rw [ Finset.card_insert_of_notMem, Finset.card_insert_of_notMem ] <;> norm_num;
         · nlinarith [ Nat.sub_add_cancel ( by linarith : 1 ≤ i ) ];
         · grind;
-      exact h_divisors_card.not_lt ( lt_of_le_of_lt ( List.toFinset_card_le _ ) ( by aesop ) );
+      exact Nat.not_lt_of_ge h_divisors_card ( lt_of_le_of_lt ( List.toFinset_card_le _ ) ( by aesop ) );
     -- If ret_1 is false, then by invariant_2, there are no divisors of n in the range 2 to i_1-1. Since n is less than i_1 squared, and i_1 is at least 2, this implies that n has no divisors other than 1 and itself. Hence, n is prime.
     have h_false : ret_1 = Bool.false → isPrime n := by
       intro h
@@ -101,9 +101,10 @@ theorem remaining_goal
         intros d hd1 hd2 hd3;
         have h_div : d ≤ i_1 - 1 ∨ n / d ≤ i_1 - 1 := by
           exact Classical.or_iff_not_imp_left.2 fun h => by nlinarith [ Nat.div_mul_cancel ( Nat.dvd_of_mod_eq_zero hd3 ), Nat.sub_add_cancel ( by linarith : 1 ≤ i_1 ) ] ;
-        bound;
-        · exact invariant_2.mp rfl d hd1 ( by linarith [ Nat.sub_add_cancel ( by linarith : 1 ≤ i ) ] ) hd3;
-        · exact invariant_2.mp rfl ( n / d ) ( by nlinarith [ Nat.div_mul_cancel ( Nat.dvd_of_mod_eq_zero hd3 ) ] ) ( by omega ) ( Nat.mod_eq_zero_of_dvd <| Nat.div_dvd_of_dvd <| Nat.dvd_of_mod_eq_zero hd3 )
+        rcases h_div with hsmall | hquot
+        · exact invariant_2.mp h d hd1 ( by omega ) hd3
+        · exact invariant_2.mp h ( n / d ) ( by nlinarith [ Nat.div_mul_cancel ( Nat.dvd_of_mod_eq_zero hd3 ) ] )
+            ( by omega ) ( Nat.mod_eq_zero_of_dvd <| Nat.div_dvd_of_dvd <| Nat.dvd_of_mod_eq_zero hd3 )
       have h_prime : Nat.Prime n := by
         exact Nat.prime_def_lt'.mpr ⟨ if_neg, fun d hd₁ hd₂ hd₃ => h_no_divisors d hd₁ hd₂ <| Nat.mod_eq_zero_of_dvd hd₃ ⟩
       exact (by

@@ -3,8 +3,8 @@ import CaseStudies.TestingUtil
 
 set_option loom.semantics.termination "total"
 set_option loom.semantics.choice "demonic"
-set_option loom.solver "cvc5"
-set_option loom.solver.smt.timeout 4
+set_option crush.backend "cvc5"
+set_option crush.timeout 60
 
 --this will ne our answer type
 structure SubstringResult where
@@ -106,7 +106,7 @@ run_elab do
 
 #time
 prove_correct SubstringSearch by
-  loom_solve_async
+  loom_solve_async <;> loom_crush
 
 --prove theorem not about the monadic computation but the actual
 --extract result
