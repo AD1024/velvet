@@ -101,7 +101,7 @@ info: DivM.res ((), #[1, 2, 3])
 #eval VelvetM.runExec (insertionSort #[3,2,1])
 
 prove_correct insertionSort by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 end insertionSort
 
@@ -125,7 +125,7 @@ method sqrt (x: ℕ) return (res: ℕ)
     return i - 1
 
 prove_correct sqrt by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 /--
 info: DivM.res 10

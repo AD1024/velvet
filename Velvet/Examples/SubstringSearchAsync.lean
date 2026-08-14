@@ -88,7 +88,7 @@ warning: declaration uses `sorry`
 set_option linter.unusedTactic false in
 set_option linter.unreachableTactic false in
 prove_correct SubstringSearch by
-  loom_solve_async <;> loom_crush
+  loom_solve_async <;> loom_duper
 
 --prove theorem not about the monadic computation but the actual
 --extract result

@@ -78,7 +78,7 @@ method insertionSort_total
     return
 set_option maxHeartbeats 1000000 in
 prove_correct insertionSort_total by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 end insertionSort
 
@@ -103,7 +103,7 @@ method sqrt_total (x: ℕ) return (res: ℕ)
         i := i + 1
       return i - 1
 prove_correct sqrt_total by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 --root of power 3 for a non-negative integer implemented in Velvet
 method cbrt (x: ℕ) return (res: ℕ)
@@ -122,7 +122,7 @@ method cbrt (x: ℕ) return (res: ℕ)
         i := i + 1
       return i - 1
 prove_correct cbrt by
-  loom_solve <;> try loom_crush
+  loom_solve <;> try loom_duper
 
 
 /-
@@ -179,6 +179,6 @@ method sqrt_bn (x: ℕ) (bnd: ℕ) return (res: ℕ)
         r := m
     return l
 prove_correct sqrt_bn by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 end squareRoot

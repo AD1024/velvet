@@ -20,7 +20,7 @@ method test1 (a: Nat) return (res: Nat)
     return x
 
 prove_correct test1 by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 method test2 (a: Nat) return (res: Nat)
   require a > 0
@@ -40,7 +40,7 @@ method test2 (a: Nat) return (res: Nat)
     return x
 
 prove_correct test2 by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 method sum_even (arr: Array Nat) return (res: Nat)
   ensures res = Array.sum (Array.filter (fun x => x % 2 = 0) arr)
@@ -86,4 +86,4 @@ lemma filter_sum_extract_size (arr : Array Nat) (p : Nat → Bool) :
   simp
 
 prove_correct sum_even by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper

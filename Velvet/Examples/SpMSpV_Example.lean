@@ -251,10 +251,10 @@ theorem spv_dot_exh
 --proofs for sparse vector by sparse vector multiplication
 --and sparse matrix by sparse vector multiplication algorithms
 prove_correct SpVSpV by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 prove_correct SpMSpV by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 --now we will prove that presented algorithms indeed calculate
 --dot product/matrix product

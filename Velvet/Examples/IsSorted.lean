@@ -48,4 +48,4 @@ lemma adjacent_to_global_sorted (a : Array Int) :
 attribute [grind, solverHint] adjacent_to_global_sorted
 
 prove_correct IsSorted by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper

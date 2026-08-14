@@ -18,7 +18,7 @@ method simple_recursion (x : Nat) return (res: Nat)
       return pre_res + 1
 
 prove_correct simple_recursion by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 
 method pickGreater (inp: Nat) return (res: Nat)
@@ -28,7 +28,7 @@ method pickGreater (inp: Nat) return (res: Nat)
     return ans
 
 prove_correct pickGreater by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 method pickGreaterN (n: Nat) return (res: Nat)
   ensures res >= n * 10
@@ -41,7 +41,7 @@ method pickGreaterN (n: Nat) return (res: Nat)
       return pre_res_big
 
 prove_correct pickGreaterN by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 @[grind]
 def fact (n: Nat): Nat :=
@@ -80,7 +80,7 @@ method calc_fact (n: Nat) return (res: Nat)
       return ans
 
 prove_correct calc_fact by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 
 method SimpleOption (x: Option Nat) return (res: Nat)
@@ -95,7 +95,7 @@ method SimpleOption (x: Option Nat) return (res: Nat)
     return rs
 
 prove_correct SimpleOption by
-  cases x <;> loom_solve <;> loom_crush
+  cases x <;> loom_solve <;> loom_duper
 
 method SimpleList (li: List Nat) return (res: Nat)
   ensures res > 0
@@ -108,7 +108,7 @@ method SimpleList (li: List Nat) return (res: Nat)
       return 1
 
 prove_correct SimpleList by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 @[reducible, crush_unfold]
 def contains (tree: mt1 β) (elem: β) :=
@@ -158,7 +158,7 @@ method insertTree (tree: mt1 Nat) (elem: Nat) return (res: mt1 Nat)
     return rs
 
 prove_correct insertTree by
-  cases tree <;> loom_solve <;> loom_crush
+  cases tree <;> loom_solve <;> loom_duper
 
 method complex_measure_binsearch (l : Nat) (r: Nat) (x: Nat) return (res: Nat)
   require l * l ≤ x
@@ -178,7 +178,7 @@ method complex_measure_binsearch (l : Nat) (r: Nat) (x: Nat) return (res: Nat)
         return pre_res_r
 
 prove_correct complex_measure_binsearch by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 
 method pow2 (n: Nat) return (res: Nat)
@@ -208,4 +208,4 @@ lemma two_pow_succ (n : Nat) : 2 ^ (n + 1) = 2 ^ n + 2 ^ n := by
   simp [pow_succ, Nat.mul_two]
 
 prove_correct pow2 by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper

@@ -1,7 +1,8 @@
 import Lake
 open Lake DSL System
 
-require Loom from git "https://github.com/AD1024/loom.git" @ "crush-backend"
+require Loom from git "https://github.com/AD1024/loom.git"
+  @ "616f9cd8db660dcd74a1c92b0d19bb50420e1c59"
 
 package Velvet where
   leanOptions := #[⟨`pp.unicode.fun, true⟩]

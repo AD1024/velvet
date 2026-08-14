@@ -44,7 +44,7 @@ method insertionSort_part
 
 set_option maxHeartbeats 1000000 in
 prove_correct insertionSort_part by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 
 end
 
@@ -81,7 +81,7 @@ method insertionSort_termination
       return
 
 prove_correct insertionSort_termination by
-  loom_solve <;> loom_crush
+  loom_solve <;> loom_duper
 end
 
 set_option loom.semantics.termination "total"

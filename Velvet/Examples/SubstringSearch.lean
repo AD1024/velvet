@@ -106,7 +106,7 @@ run_elab do
 
 #time
 prove_correct SubstringSearch by
-  loom_solve_async <;> loom_crush
+  loom_solve_async <;> loom_duper
 
 --prove theorem not about the monadic computation but the actual
 --extract result
